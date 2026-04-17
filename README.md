@@ -83,7 +83,17 @@ yolo11의 클래스는 [여기에서](https://github.com/ultralytics/ultralytics
 ```shell 
 python main.py --config configs/source_detector_tracker.yaml 
 
-python main.py -c configs/source_detector_tracker.yaml 
-```
+python main.py -c configs/source_detector_tracker.yaml
 
+# multi processing
+python3 main__.py -c configs/webcam_multi_yolo11_bytetracker__.yaml
+```
+```bash
+cd frontend
+
+npm install
+
+npm install nodemon
+
+npm run dev
 ---
