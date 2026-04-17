@@ -1,0 +1,57 @@
+setting:
+  project_name: "Multi-Webcam-EasyFind"
+
+# 2대 이상의 소스를 리스트로 정의
+sources:
+  - id: "cam_0"
+    type: "WebcamSource"
+    device_index: 0
+    shared_memory_name: "shm_cam_0"
+    width: 640
+    height: 480
+    fps: 30
+    buffer_size: 30
+  - id: "cam_1"
+    type: "WebcamSource"
+    device_index: 1
+    shared_memory_name: "shm_cam_1"
+    width: 640
+    height: 480
+    fps: 30
+    buffer_size: 30
+
+pipelines:
+  - name: "Pipe_Left"
+    source_id: "cam_0"
+    enable: true
+    gpu_id: 0
+    detector:
+      type: "Yolo11Detector"
+      weights_path: assets/weights/yolo11n.pt
+      imgsz: 640
+      conf: 0.5
+    tracker:
+      type: "BYTETracker"
+      fps: 30
+
+  - name: "Pipe_Right"
+    source_id: "cam_1"
+    enable: true
+    gpu_id: 0
+    detector:
+      type: "Yolo11Detector"
+      weights_path: assets/weights/yolo11n.pt
+      imgsz: 640
+      conf: 0.5
+    tracker:
+      type: "BYTETracker"
+      fps: 30
+
+output:
+  mode: "sync"
+  handlers:
+    - type: "ScreenHandler"
+      enable: true
+      window_name: "Multi-Source Monitoring"
+      view_width: 1280 # 2대 출력을 합쳐서 볼 수 있는 크기
+      view_height: 480
