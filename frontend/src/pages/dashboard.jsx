@@ -7,21 +7,38 @@ function Dashboard() {
   const focusCam = location.state?.focusCam || null
   const [modalCam, setModalCam] = useState(null)
   const [zoom, setZoom] = useState(1)
-
-  const cams = [
-    { id: 'CAM-A2', name: 'CAM-A2 — 1F Entrance', status: 'Suspected', statusColor: '#f59e0b', msg: 'Backpack stationary (32s)' },
-    { id: 'CAM-B1', name: 'CAM-B1 — 2F Corridor', status: 'Normal', statusColor: '#22c55e', msg: 'No alerts' },
-    { id: 'CAM-D3', name: 'CAM-D3 — B1 Parking', status: 'Confirmed', statusColor: '#ef4444', msg: 'Luggage (2min+)' },
-    { id: 'CAM-C4', name: 'CAM-C4 — 3F Lounge', status: 'Normal', statusColor: '#22c55e', msg: 'No alerts' },
-  ]
+  const [cams, setCams] = useState([])
 
   useEffect(() => {
-    if (focusCam) {
+    const fetchCameras = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/cameras')
+        const data = await response.json()
+        const dynamicCams = data.cameras.map(name => ({
+          id: name,
+          name: name,
+          status: 'Normal',
+          statusColor: '#22c55e',
+          msg: 'Live stream active'
+        }))
+        setCams(dynamicCams)
+      } catch (error) {
+        console.error("Failed to fetch cameras:", error)
+      }
+    }
+
+    fetchCameras()
+    const interval = setInterval(fetchCameras, 5000) 
+    return () => clearInterval(interval)
+  }, [])
+
+  useEffect(() => {
+    if (focusCam && cams.length > 0) {
       const cam = cams.find(c => c.id === focusCam)
       if (cam) setModalCam(cam)
       navigate('/dashboard', { replace: true, state: {} })
     }
-  }, [])
+  }, [focusCam, cams])
 
   const handleOpenModal = (cam) => {
     setModalCam(cam)
@@ -63,16 +80,30 @@ function Dashboard() {
               <span style={{ color: '#9ca3af', fontSize: '12px' }}>{cam.name}</span>
               <span style={{ background: '#22c55e', color: 'white', fontSize: '10px', padding: '2px 6px', borderRadius: '8px' }}>● LIVE</span>
             </div>
-            <div style={{ flex: 1, background: '#1f2937', borderRadius: '6px', minHeight: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {cam.id === 'CAM-A2' ? (
-                <img src="http://localhost:5000/video_feed" alt="Live Stream" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              ) : (
-                <span style={{ color: '#4b5563', fontSize: '12px' }}>Connecting to stream...</span>
-              )}
+            <div style={{ 
+              width: '100%', 
+              aspectRatio: '4 / 3', 
+              background: '#1f2937', 
+              borderRadius: '6px', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              overflow: 'hidden' 
+            }}>
+              <img 
+                src={`http://localhost:5000/video_feed/${cam.id}`} 
+                alt={cam.name} 
+                style={{ width: '100%', height: '100%', objectFit: 'contain' }} 
+              />
             </div>
             <div style={{ fontSize: '11px', color: cam.statusColor }}>{cam.status} — {cam.msg}</div>
           </div>
         ))}
+        {cams.length === 0 && (
+          <div style={{ gridColumn: 'span 2', textAlign: 'center', padding: '40px', color: '#6b7280' }}>
+            No active camera streams found.
+          </div>
+        )}
       </div>
 
       {/* Right Panel */}
@@ -134,11 +165,7 @@ function Dashboard() {
             {/* 영상 영역 */}
             <div style={{ background: '#1f2937', borderRadius: '8px', height: '380px', overflow: 'hidden', marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <div style={{ transform: `scale(${zoom})`, transition: 'transform 0.2s', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {modalCam.id === 'CAM-A2' ? (
-                  <img src="http://localhost:5000/video_feed" alt="Live Stream" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                ) : (
-                  <span style={{ color: '#4b5563', fontSize: '14px' }}>Connecting to stream...</span>
-                )}
+                <img src={`http://localhost:5000/video_feed/${modalCam.id}`} alt={modalCam.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               </div>
             </div>
 

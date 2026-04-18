@@ -1,0 +1,66 @@
+setting:
+  project_name: "Multi-Webcam-Separate-Windows"
+
+sources:
+  - id: "cam_0"
+    type: "WebcamSource"
+    device_index: 0
+    shared_memory_name: "shm_cam_0"
+    width: 640
+    height: 480
+    fps: 30
+    buffer_size: 30
+  - id: "cam_1"
+    type: "WebcamSource"
+    device_index: 1
+    shared_memory_name: "shm_cam_1"
+    width: 640
+    height: 480
+    fps: 30
+    buffer_size: 30
+
+pipelines:
+  - name: "Office_Cam"
+    source_id: "cam_0"
+    enable: true
+    gpu_id: 0
+    detector:
+      type: "Yolo11Detector"
+      weights_path: assets/weights/yolo11n.pt
+      imgsz: 640
+      conf: 0.5
+    tracker:
+      type: "BYTETracker"
+      fps: 30
+
+  # - name: "Hallway_Cam"
+  #   source_id: "cam_1"
+  #   enable: true
+  #   gpu_id: 0
+  #   detector:
+  #     type: "Yolo11Detector"
+  #     weights_path: assets/weights/yolo11n.pt
+  #     imgsz: 640
+  #     conf: 0.5
+  #   tracker:
+  #     type: "BYTETracker"
+  #     fps: 30
+
+output:
+  mode: "sync"
+  handlers:
+    - type: "ScreenHandler__"
+      enable: true
+      view_width: 640
+      view_height: 480
+      draw_detections: true
+      draw_tracks: true
+      show_info: true
+    - type: "WebHandler__"
+      enable: true
+      port: 5000
+      view_width: 640
+      view_height: 480
+      draw_detections: true
+      draw_tracks: true
+      show_info: true

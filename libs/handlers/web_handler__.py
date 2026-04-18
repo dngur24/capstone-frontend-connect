@@ -45,6 +45,12 @@ def index():
         pipe_names = list(latest_frames.keys())
     return render_template_string(INDEX_HTML, pipe_names=pipe_names)
 
+@app.route('/api/cameras')
+def get_cameras():
+    with frame_lock:
+        # Return currently active pipeline names
+        return {"cameras": list(latest_frames.keys())}
+
 def generate_frames(pipe_name):
     while True:
         with frame_lock:
